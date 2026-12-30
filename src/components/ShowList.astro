@@ -20,7 +20,7 @@ const { shows, past = false } = Astro.props;
         <p class="meta">{[s.time, s.ages, s.price].filter(Boolean).join(' · ')}</p>
         <div class="act">
           {past ? null : s.tickets
-            ? <a class="btn" href={s.tickets} target="_blank" rel="noopener">Tickets</a>
+            ? <a class="btn" href={s.tickets} target="_blank" rel="noopener">{s.link_label || 'Tickets'}</a>
             : <span class="soon">Tickets soon</span>}
         </div>
       </li>

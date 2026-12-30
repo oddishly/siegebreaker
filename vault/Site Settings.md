@@ -2,7 +2,7 @@
 tagline: Power-thrash heavy metal from Baltimore, Maryland
 location: Baltimore, MD
 # Where booking enquiries go. Leave blank until the band picks an address.
-booking_email: ""
+booking_email: siegebreakerbpt@gmail.com
 # Free form service: create a form at https://formspree.io and paste its ID (e.g. "xyzabcd").
 formspree_id: ""
 # Link to the merch store once it exists (Bandcamp merch, Big Cartel, Shopify...).

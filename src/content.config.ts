@@ -24,6 +24,7 @@ const shows = defineCollection({
     time: z.string().optional().nullable(),
     with: z.string().optional().nullable(),
     tickets: z.string().optional().nullable(),
+    link_label: z.string().optional().nullable(),
     price: z.string().optional().nullable(),
     ages: z.string().optional().nullable(),
     sample: z.boolean().default(false),
