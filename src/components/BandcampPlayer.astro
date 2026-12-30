@@ -1,0 +1,21 @@
+---
+import { bandcampEmbed } from '../lib/site';
+interface Props { release: any; }
+const { release } = Astro.props;
+const src = bandcampEmbed(release.data);
+---
+{src && (
+  <div class="bc">
+    <iframe
+      src={src}
+      title={`${release.data.title} by Siegebreaker on Bandcamp`}
+      loading="lazy"
+      seamless
+    ></iframe>
+  </div>
+)}
+
+<style>
+  .bc { border: 1px solid var(--line); background: var(--panel); }
+  iframe { display: block; border: 0; width: 100%; height: 120px; }
+</style>

@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import ShowList from '../components/ShowList.astro';
+import { url, getShows } from '../lib/site';
+const { upcoming, past } = await getShows();
+---
+<Base title="Shows" description="Siegebreaker tour dates and upcoming shows.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">Tour dates</p>
+      <h1>Shows</h1>
+      <p>Catch us live. Headbanging mandatory, earplugs recommended.</p>
+    </div>
+  </header>
+  <section class="wrap block">
+    <h2 class="visually-hidden">Upcoming</h2>
+    {upcoming.length
+      ? <ShowList shows={upcoming} />
+      : <p class="empty">No shows announced right now. Check back soon, or <a href={url('/booking')}>book us</a>.</p>}
+  </section>
+  {past.length > 0 && (
+    <section class="wrap block" id="past">
+      <p class="label">Past shows</p>
+      <ShowList shows={past} past />
+    </section>
+  )}
+</Base>
+<style>
+  .block { padding: 3rem 0; }
+  .block:last-of-type { padding-bottom: 6rem; }
+  .empty { color: var(--muted); font-size: 1.15rem; }
+</style>

@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, media, getSettings } from '../lib/site';
+const s = await getSettings();
+---
+<Base title="Merch" description="Official Siegebreaker merch.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">The Armory</p>
+      <h1>Merch</h1>
+    </div>
+  </header>
+  <section class="wrap block">
+    <div class="panel">
+      <img src={media('site/helmet.png')} alt="" width="600" height="713" />
+      <div>
+        {s.merch_url ? (
+          <>
+            <h2>Gear up</h2>
+            <p>Shirts, patches and more, shipped from the band.</p>
+            <a class="btn" href={s.merch_url} target="_blank" rel="noopener">Shop merch</a>
+          </>
+        ) : (
+          <>
+            <span class="badge">Coming soon</span>
+            <h2>The armory is being stocked</h2>
+            <p>Official Siegebreaker merch is on the way. Until then, the best way to support the band is to buy the music on Bandcamp and come to a show.</p>
+            <div class="row">
+              <a class="btn" href="https://siegebreaker.bandcamp.com" target="_blank" rel="noopener">Support on Bandcamp</a>
+              <a class="btn ghost" href={url('/shows')}>Upcoming shows</a>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .block { padding: 4rem 0 7rem; }
+  .panel { display: grid; grid-template-columns: 320px 1fr; gap: 3rem; align-items: center; border: 1px solid var(--line); background: var(--panel); padding: clamp(2rem, 5vw, 4rem); }
+  .panel img { width: 100%; }
+  .panel h2 { margin: 1rem 0 .4em; }
+  .panel p { color: var(--muted); max-width: 52ch; font-size: 1.1rem; }
+  .row { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.75rem; }
+  @media (max-width: 760px) { .panel { grid-template-columns: 1fr; } .panel img { width: 180px; } }
+</style>

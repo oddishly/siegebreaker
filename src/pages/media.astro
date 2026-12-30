@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { listImages } from '../lib/media.mjs';
+import { media } from '../lib/site';
+const photos = listImages('photos');
+const art = listImages('art');
+const nice = (p: string) => p.split('/').pop()!.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+---
+<Base title="Media" description="Photos, artwork and video from Siegebreaker.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">Photos · Art · Video</p>
+      <h1>Media</h1>
+    </div>
+  </header>
+
+  <section class="wrap block">
+    <p class="label">Live photos</p>
+    {photos.length
+      ? <div class="grid">{photos.map((p) => <button class="tile" data-full={media(p)}><img src={media(p)} alt={nice(p)} loading="lazy" /></button>)}</div>
+      : <div class="empty"><p><strong>Photos from the pit are coming.</strong> Drop images into the vault's <code>media/photos</code> folder and they show up here automatically.</p></div>}
+  </section>
+
+  <section class="wrap block">
+    <p class="label">Artwork</p>
+    <div class="grid art">
+      {art.map((p) => <button class="tile" data-full={media(p)}><img src={media(p)} alt={`${nice(p)} artwork`} loading="lazy" /><span>{nice(p)}</span></button>)}
+    </div>
+  </section>
+
+  <dialog id="lightbox">
+    <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+    <img alt="" />
+  </dialog>
+</Base>
+
+<script>
+  const dlg = document.getElementById('lightbox') as HTMLDialogElement;
+  const img = dlg.querySelector('img')!;
+  document.querySelectorAll<HTMLButtonElement>('.tile').forEach((t) =>
+    t.addEventListener('click', () => {
+      img.src = t.dataset.full!;
+      img.alt = t.querySelector('img')?.alt ?? '';
+      dlg.showModal();
+    })
+  );
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>
+
+<style>
+  .block { padding: 3rem 0; }
+  .block:last-of-type { padding-bottom: 6rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+  .tile { all: unset; cursor: zoom-in; position: relative; display: block; overflow: hidden; border: 1px solid var(--line); background: var(--panel); }
+  .tile:focus-visible { outline: 2px solid var(--ember); }
+  .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .4s, filter .4s; filter: grayscale(.3); }
+  .tile:hover img { transform: scale(1.04); filter: none; }
+  .tile span { position: absolute; left: 0; bottom: 0; padding: .5rem .8rem; background: rgba(11,9,9,.8); font: 700 .85rem/1 var(--label); letter-spacing: .14em; text-transform: uppercase; }
+  .empty { border: 1px dashed var(--line); padding: 2.5rem; color: var(--muted); max-width: 640px; }
+  .empty p { margin: 0; }
+  code { font-size: .9em; color: var(--ember); }
+  dialog { padding: 0; border: 0; background: transparent; max-width: 92vw; max-height: 92vh; }
+  dialog::backdrop { background: rgba(0,0,0,.9); }
+  dialog img { max-width: 92vw; max-height: 88vh; width: auto; }
+  .close { position: fixed; top: 1rem; right: 1rem; width: 48px; height: 48px; background: var(--red); color: #fff; border: 0; font-size: 1.2rem; cursor: pointer; }
+</style>

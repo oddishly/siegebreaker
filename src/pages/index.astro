@@ -1,0 +1,276 @@
+---
+import Base from '../layouts/Base.astro';
+import ShowList from '../components/ShowList.astro';
+import BandcampPlayer from '../components/BandcampPlayer.astro';
+import { render } from 'astro:content';
+import { url, media, fmtDate, getNews, getShows, getMusic, getSettings } from '../lib/site';
+import { listImages } from '../lib/media.mjs';
+
+const settings = await getSettings();
+const music = await getMusic();
+const featured = music.find((m) => m.data.featured) ?? music[0];
+const { Content: FeaturedNotes } = featured ? await render(featured) : { Content: null };
+const { upcoming, past } = await getShows();
+const news = await getNews();
+// Lead with the newest post that has a picture; the rest go in the side list.
+const lead = news.slice(0, 3).find((n) => n.data.image) ?? news[0];
+const rest = news.filter((n) => n !== lead);
+// Photo strip: pick a handful of live shots, spread across the folder.
+const allPhotos = listImages('photos');
+const step = Math.max(1, Math.floor(allPhotos.length / 6));
+const pit = allPhotos.filter((_, i) => i % step === 0).slice(0, 6);
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="label">{settings.location}</p>
+        <h1 class="visually-hidden">Siegebreaker</h1>
+        <img class="hero-logo" src={media('site/logo.png')} alt="Siegebreaker" width="1600" height="303" />
+        <p class="hero-tag">{settings.tagline}. Headbang-worthy riffs, shredding solos, and everything that slams in between.</p>
+        <div class="hero-cta">
+          {featured && <a class="btn" href={url('/music')}>Hear “{featured.data.title}”</a>}
+          <a class="btn ghost" href={url('/shows')}>Tour dates</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src={media('site/helmet.png')} alt="" width="600" height="713" />
+      </div>
+    </div>
+    {featured && (
+      <a class="ticker" href={url('/music')}>
+        <div class="ticker-track">
+          {Array.from({ length: 6 }).map(() => (
+            <span>New single <b>{featured.data.title}</b> out now <i>✕</i></span>
+          ))}
+        </div>
+      </a>
+    )}
+  </section>
+
+  {featured && (
+    <section class="section release">
+      <div class="wrap release-grid">
+        <a class="cover" href={featured.data.bandcamp ?? url('/music')} target="_blank" rel="noopener">
+          <img src={media(featured.data.cover)} alt={`${featured.data.title} cover art`} width="1200" height="1200" loading="lazy" />
+        </a>
+        <div class="release-copy">
+          <p class="label">Latest release · {featured.data.type}</p>
+          <h2>{featured.data.title}</h2>
+          <p class="when">Released {fmtDate(featured.data.date)}</p>
+          <div class="prose notes">{FeaturedNotes && <FeaturedNotes />}</div>
+          <BandcampPlayer release={featured} />
+          {featured.data.bandcamp && (
+            <a class="btn ghost" href={featured.data.bandcamp} target="_blank" rel="noopener">Buy / download on Bandcamp</a>
+          )}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <div class="head-row">
+        <div>
+          <p class="label">Tour dates</p>
+          <h2>See you in the yard</h2>
+        </div>
+        <a class="btn ghost" href={url('/shows')}>All shows</a>
+      </div>
+      {upcoming.length
+        ? <ShowList shows={upcoming.slice(0, 4)} />
+        : <p class="empty">No shows announced right now. <a href={url('/booking')}>Want us at your venue?</a></p>}
+      {past.length > 0 && <p class="past-link"><a href={url('/shows#past')}>{past.length} past show{past.length > 1 ? 's' : ''} →</a></p>}
+    </div>
+  </section>
+
+  {lead && (
+    <section class="section news">
+      <div class="wrap">
+        <div class="head-row">
+          <div>
+            <p class="label">Dispatches</p>
+            <h2>News</h2>
+          </div>
+          <a class="btn ghost" href={url('/news')}>All news</a>
+        </div>
+        <div class="news-grid">
+          <a class="lead" href={url(`/news/${lead.id}`)}>
+            {lead.data.image && <img src={media(lead.data.image)} alt="" loading="lazy" />}
+            <div class="lead-body">
+              <time>{fmtDate(lead.data.date)}</time>
+              <h3>{lead.data.title}</h3>
+              {lead.data.summary && <p>{lead.data.summary}</p>}
+              <span class="more">Read more →</span>
+            </div>
+          </a>
+          <ul class="rest">
+            {rest.slice(0, 3).map((n) => (
+              <li>
+                <a href={url(`/news/${n.id}`)}>
+                  <time>{fmtDate(n.data.date)}</time>
+                  <h3>{n.data.title}</h3>
+                  {n.data.summary && <p>{n.data.summary}</p>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {pit.length > 0 && (
+    <section class="pit" aria-label="Live photos">
+      <div class="wrap head-row">
+        <div>
+          <p class="label">From the pit</p>
+          <h2>Live</h2>
+        </div>
+        <a class="btn ghost" href={url('/media')}>All photos</a>
+      </div>
+      <div class="pit-strip">
+        {pit.map((p, i) => (
+          <a href={url('/media')} class:list={['shot', `s${i}`]}><img src={media(p)} alt="Siegebreaker live" loading="lazy" /></a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="booking-strip">
+    <div class="wrap strip">
+      <div>
+        <p class="label">Booking</p>
+        <h2>Bring the siege to your stage</h2>
+        <p>Clubs, festivals, gamer cons, house shows. Tell us what you've got.</p>
+      </div>
+      <a class="btn" href={url('/booking')}>Book Siegebreaker</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - var(--header-h));
+    display: grid; align-content: center;
+    padding: 4rem 0 6rem;
+    overflow: hidden; isolation: isolate;
+  }
+  .hero::before {
+    content: ''; position: absolute; inset: 0; z-index: -2;
+    background: var(--embers) center / cover;
+    animation: drift 30s ease-in-out infinite alternate;
+  }
+  .hero::after {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background:
+      radial-gradient(ellipse at 72% 45%, transparent 0, rgba(11,9,9,.35) 40%, var(--bg) 85%),
+      linear-gradient(180deg, rgba(11,9,9,.3), var(--bg));
+  }
+  @keyframes drift { from { transform: scale(1.05) translateY(0); } to { transform: scale(1.15) translateY(-2%); } }
+
+  .hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: 2rem; }
+  .hero-logo { width: 100%; max-width: 760px; filter: drop-shadow(0 10px 40px rgba(208,22,31,.35)); }
+  .hero-tag { font-size: clamp(1.1rem, 1.6vw, 1.3rem); max-width: 40ch; margin: 1.75rem 0 2.25rem; color: #d9cfc2; }
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .hero-art { justify-self: center; position: relative; }
+  .hero-art img {
+    width: min(440px, 38vw);
+    animation: breathe 6s ease-in-out infinite;
+  }
+  @keyframes breathe { 50% { transform: translateY(-8px); filter: drop-shadow(0 0 30px rgba(255,45,51,.25)); } }
+
+  .ticker {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: var(--red); color: #fff; text-decoration: none;
+    overflow: hidden; white-space: nowrap;
+    transform: rotate(-1.2deg) translateY(30%);
+    box-shadow: 0 0 40px rgba(208,22,31,.4);
+  }
+  .ticker:hover { color: #fff; background: var(--red-hi); }
+  .ticker-track { display: inline-flex; animation: scroll 40s linear infinite; padding: .7rem 0; }
+  .ticker span { font: 700 1.1rem/1 var(--label); letter-spacing: .2em; text-transform: uppercase; padding-right: 2.5rem; }
+  .ticker b { font-family: var(--display); font-weight: 900; font-size: 1.35rem; letter-spacing: .05em; margin: 0 .3em; }
+  .ticker i { font-style: normal; opacity: .6; margin-left: 2.5rem; }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  .release-grid { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .cover { display: block; position: relative; }
+  .cover img { width: 100%; box-shadow: 0 30px 80px -20px rgba(0,0,0,.9), 0 0 0 1px var(--line); transition: transform .3s; }
+  .cover:hover img { transform: rotate(-1deg) scale(1.01); }
+  .cover::after { content: ''; position: absolute; inset: auto -12px -12px 12px; height: 100%; border: 2px solid var(--red); z-index: -1; }
+  .release h2 { font-size: clamp(2.8rem, 6vw, 5rem); margin-bottom: .2em; }
+  .when { margin: 0 0 1.5rem; font: 600 1rem/1 var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--ember); }
+  .notes { margin-bottom: 1.75rem; color: #d6ccbf; }
+  .notes :global(p:last-child) { font-size: .92rem; color: var(--muted); }
+  .release-copy .btn { margin-top: 1.25rem; }
+
+  .head-row { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+  .head-row h2 { margin: 0; }
+  .empty { color: var(--muted); font-size: 1.15rem; }
+  .past-link { margin: 1.25rem 0 0; font: 600 .95rem/1 var(--label); letter-spacing: .12em; text-transform: uppercase; }
+  .past-link a { color: var(--muted); text-decoration: none; }
+
+  .news { background: var(--bg-2); }
+  .news-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; }
+  .news a { text-decoration: none; color: inherit; }
+  .lead { display: grid; background: var(--panel); border: 1px solid var(--line); transition: border-color .2s; }
+  .lead:hover { border-color: var(--red); }
+  .lead img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 30%; }
+  .lead-body { padding: 1.75rem; }
+  .news time { font: 600 .85rem/1 var(--label); letter-spacing: .16em; text-transform: uppercase; color: var(--red-hi); }
+  .lead h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin: .5rem 0 .6rem; }
+  .lead p, .rest p { color: var(--muted); margin: 0; }
+  .more { display: inline-block; margin-top: 1.25rem; font: 700 .9rem/1 var(--label); letter-spacing: .16em; text-transform: uppercase; color: var(--text); }
+  .rest { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; }
+  .rest li { border-bottom: 1px solid var(--line); }
+  .rest li:first-child { border-top: 1px solid var(--line); }
+  .rest a { display: block; padding: 1.5rem 0; transition: padding .2s; }
+  .rest a:hover { padding-left: .75rem; }
+  .rest a:hover h3 { color: var(--red-hi); }
+  .rest h3 { font-size: 1.5rem; margin: .5rem 0 .4rem; }
+
+  .pit { padding: clamp(4rem, 9vw, 7rem) 0 0; border-top: 1px solid var(--line); }
+  .pit-strip {
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1.4fr; grid-template-rows: 220px 220px;
+    gap: 6px; padding: 0 6px;
+  }
+  .shot { display: block; overflow: hidden; position: relative; background: var(--panel); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s, filter .5s; filter: saturate(.85); }
+  .shot:hover img { transform: scale(1.05); filter: saturate(1.1); }
+  .shot::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 0 var(--red); transition: box-shadow .2s; }
+  .shot:hover::after { box-shadow: inset 0 0 0 3px var(--red); }
+  .s0 { grid-row: span 2; }
+  .s3 { grid-row: span 2; }
+  @media (max-width: 860px) {
+    .pit-strip { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 180px); }
+    .s0, .s3 { grid-row: auto; }
+  }
+
+  .booking-strip {
+    background: var(--red);
+    clip-path: polygon(0 6%, 100% 0, 100% 94%, 0 100%);
+    padding: clamp(4rem, 8vw, 6rem) 0;
+    margin: 3rem 0 -1px;
+    position: relative; isolation: isolate;
+  }
+  .booking-strip::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: var(--embers) center / cover; mix-blend-mode: multiply; opacity: .55;
+  }
+  .strip { display: flex; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap; }
+  .strip h2 { margin: 0 0 .3em; }
+  .strip p { margin: 0; font-size: 1.15rem; }
+  .strip .label { color: rgba(255,255,255,.75); }
+  .strip .label::before { color: #fff; }
+  .strip .btn { background: var(--bg); border-color: var(--bg); min-height: 56px; padding-inline: 2em; }
+  .strip .btn:hover { background: #000; border-color: #000; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .release-grid, .news-grid { grid-template-columns: 1fr; }
+    .hero-art { order: -1; }
+    .hero-art img { width: min(260px, 60vw); }
+    .hero { padding-top: 2rem; }
+  }
+</style>

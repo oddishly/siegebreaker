@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/site';
+---
+<Base title="Not found">
+  <section class="page-head lost">
+    <div class="wrap">
+      <p class="label">Error 404</p>
+      <h1>Lost behind enemy lines</h1>
+      <p>That page doesn't exist, or it got chainsawed.</p>
+      <p><a class="btn" href={url('/')}>Back to base</a></p>
+    </div>
+  </section>
+</Base>
+<style>.lost { min-height: 70vh; display: grid; align-content: center; } .lost .btn { margin-top: 1rem; }</style>

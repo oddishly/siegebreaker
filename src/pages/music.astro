@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import BandcampPlayer from '../components/BandcampPlayer.astro';
+import { render } from 'astro:content';
+import { media, fmtDate, getMusic, getSettings } from '../lib/site';
+const settings = await getSettings();
+const spotify = settings.socials.find((s) => s.name.toLowerCase() === 'spotify')?.url;
+const music = await getMusic();
+const items = await Promise.all(music.map(async (m) => ({ m, Content: (await render(m)).Content })));
+---
+<Base title="Music" description="Stream and buy Siegebreaker music.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">Discography</p>
+      <h1>Music</h1>
+      <p>Stream everything free on Bandcamp, or buy it to support the band directly.</p>
+      {spotify && <p class="also"><a class="btn ghost" href={spotify} target="_blank" rel="noopener">Also on Spotify</a></p>}
+    </div>
+  </header>
+  <div class="wrap list">
+    {items.map(({ m, Content }, i) => (
+      <article class:list={['rel', { flip: i % 2 }]}>
+        <a class="art" href={m.data.bandcamp} target="_blank" rel="noopener">
+          <img src={media(m.data.cover)} alt={`${m.data.title} cover art`} loading="lazy" />
+        </a>
+        <div class="copy">
+          <p class="label">{m.data.type} · {fmtDate(m.data.date)}</p>
+          <h2>{m.data.title}</h2>
+          <div class="prose"><Content /></div>
+          <BandcampPlayer release={m} />
+          {m.data.bandcamp && <a class="btn ghost" href={m.data.bandcamp} target="_blank" rel="noopener">Open on Bandcamp</a>}
+        </div>
+      </article>
+    ))}
+  </div>
+</Base>
+<style>
+  .list { padding: 3rem 0 6rem; }
+  .also { margin-top: 1.5rem !important; }
+  .rel { display: grid; grid-template-columns: 5fr 6fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; padding: 3.5rem 0; border-bottom: 1px solid var(--line); }
+  .rel.flip .art { order: 2; }
+  .art img { width: 100%; aspect-ratio: 1; object-fit: cover; box-shadow: 0 30px 70px -25px #000, 0 0 0 1px var(--line); }
+  .copy .prose { margin-bottom: 1.5rem; color: #d6ccbf; }
+  .copy .btn { margin-top: 1.25rem; }
+  @media (max-width: 860px) { .rel { grid-template-columns: 1fr; } .rel.flip .art { order: 0; } }
+</style>

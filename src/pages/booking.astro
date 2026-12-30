@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSettings } from '../lib/site';
+const s = await getSettings();
+const action = s.formspree_id ? `https://formspree.io/f/${s.formspree_id}` : undefined;
+---
+<Base title="Booking" description="Book Siegebreaker for your venue, festival or event.">
+  <header class="page-head">
+    <div class="wrap">
+      <p class="label">Booking & Contact</p>
+      <h1>Book us</h1>
+      <p>Clubs, festivals, gamer conventions, private events. Send the details and we'll get back to you.</p>
+    </div>
+  </header>
+  <section class="wrap grid">
+    <form method="POST" action={action} class="form">
+      {!action && <p class="notice"><span class="badge">Draft</span> This form isn't connected yet. Add a Formspree ID in <em>Site Settings</em> to start receiving messages.</p>}
+      <div class="two">
+        <label>Your name<input name="name" required autocomplete="name" /></label>
+        <label>Email<input type="email" name="email" required autocomplete="email" /></label>
+      </div>
+      <div class="two">
+        <label>Venue / organization<input name="venue" /></label>
+        <label>City<input name="city" /></label>
+      </div>
+      <div class="two">
+        <label>Event date<input type="date" name="event_date" /></label>
+        <label>Type of enquiry
+          <select name="type">
+            <option>Show / gig booking</option>
+            <option>Festival</option>
+            <option>Private event</option>
+            <option>Press / interview</option>
+            <option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label>Details<textarea name="message" rows="6" required placeholder="Lineup, set length, load-in, pay/door deal, anything we should know."></textarea></label>
+      <div style="display:none" aria-hidden="true"><input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></div>
+      <button class="btn" type="submit" disabled={!action}>Send enquiry</button>
+    </form>
+    <aside class="side">
+      <div>
+        <p class="label">Direct</p>
+        {s.booking_email
+          ? <a class="mail" href={`mailto:${s.booking_email}`}>{s.booking_email}</a>
+          : <p class="muted">Booking email: TBD</p>}
+      </div>
+      <div>
+        <p class="label">Based in</p>
+        <p class="big">{s.location}</p>
+      </div>
+      {s.socials.length > 0 && (
+        <div>
+          <p class="label">Elsewhere</p>
+          <ul>{s.socials.map((x) => <li><a href={x.url!} target="_blank" rel="noopener">{x.name}</a></li>)}</ul>
+        </div>
+      )}
+    </aside>
+  </section>
+</Base>
+<style>
+  .grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(2rem, 5vw, 5rem); padding: 4rem 0 7rem; }
+  .form { display: grid; gap: 1.25rem; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  label { display: grid; gap: .5rem; font: 600 .85rem/1 var(--label); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  input, select, textarea {
+    font: 400 1.05rem/1.4 var(--body); color: var(--text);
+    background: var(--panel); border: 1px solid var(--line); border-radius: 0;
+    padding: .85rem 1rem; min-height: 48px; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red); box-shadow: 0 0 0 3px rgba(208,22,31,.25); }
+  textarea { resize: vertical; }
+  .form .btn { justify-self: start; min-width: 220px; }
+  .notice { margin: 0; padding: 1rem 1.25rem; border: 1px dashed var(--ember); color: var(--muted); }
+  .notice .badge { margin-right: .6rem; }
+  .side { display: grid; align-content: start; gap: 2.25rem; border-left: 1px solid var(--line); padding-left: clamp(1.5rem, 3vw, 3rem); }
+  .side p { margin: 0; }
+  .big { font: 900 2rem/1 var(--display); text-transform: uppercase; }
+  .mail { font: 900 1.6rem/1.1 var(--display); text-transform: uppercase; word-break: break-all; }
+  .muted { color: var(--muted); }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }
+  @media (max-width: 860px) { .grid, .two { grid-template-columns: 1fr; } .side { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 2rem; } }
+</style>
