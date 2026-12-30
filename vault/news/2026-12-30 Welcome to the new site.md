@@ -8,4 +8,4 @@ This is the new home of Siegebreaker on the web. Check here for show announcemen
 
 Want us at your venue, festival or event? Head to the [booking page](/booking).
 
-*(Draft post, for the band to rewrite in their own voice.)*
+Happy birthday, Alex! From your girlfriend's favorite Oddish.
