@@ -1,10 +1,10 @@
 # Siegebreaker website
 
-Official site for **Siegebreaker**, the power-thrash heavy metal band from Baltimore, MD. Live at **siegebreakermusic.com** once DNS is connected.
+Official site for **Siegebreaker**, the power-thrash heavy metal band from Baltimore, MD. Live at **https://siegebreakermusic.com** (also https://siegebreaker.netlify.app).
 
 - **Content** lives in `vault/`, an Obsidian vault. Open `vault/` in Obsidian ("Open folder as vault").
 - **Code** is an [Astro](https://astro.build) static site in `src/`.
-- **Hosting**: GitHub Pages, deployed automatically by `.github/workflows/deploy.yml` on every push to `main`.
+- **Hosting**: [Netlify](https://netlify.com), connected to this GitHub repo. Every push to `main` rebuilds and publishes the site in ~1 minute (settings in `netlify.toml`).
 
 See `vault/How to update the site.md` for the day-to-day editing guide.
 
@@ -26,19 +26,14 @@ npm run dev      # http://localhost:4321
 npm run build    # outputs to dist/
 ```
 
-## Going live on siegebreakermusic.com
-1. GitHub repo → Settings → Pages → Source: **GitHub Actions**.
-2. Settings → Secrets and variables → Actions → **Variables** → add `CUSTOM_DOMAIN` = `siegebreakermusic.com`.
-3. Settings → Pages → Custom domain: `siegebreakermusic.com` → Save.
-4. Squarespace → Domains → siegebreakermusic.com → DNS → DNS Settings:
-   - Delete the **Squarespace Defaults** records.
-   - Add custom records:
+## Hosting and domain (current setup)
+- Netlify project **siegebreaker**: https://siegebreaker.netlify.app
+- Netlify → Project configuration → Access and security → Visitor access must stay **public**. New projects can default to login-only, which shows visitors a Netlify login page (HTTP 401).
+- Squarespace → Domains → siegebreakermusic.com → DNS → DNS Settings → Custom records:
 
-   | Type | Host | Value |
-   |---|---|---|
-   | A | @ | 185.199.108.153 |
-   | A | @ | 185.199.109.153 |
-   | A | @ | 185.199.110.153 |
-   | A | @ | 185.199.111.153 |
-   | CNAME | www | oddishly.github.io |
-5. Wait for DNS (minutes to 48h), then tick **Enforce HTTPS** in Pages settings and re-run the deploy workflow.
+  | Type | Host | Value |
+  |---|---|---|
+  | A | @ | 75.2.60.5 |
+  | CNAME | www | siegebreaker.netlify.app |
+
+- Netlify issues the HTTPS certificate automatically.

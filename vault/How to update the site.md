@@ -32,7 +32,9 @@ git commit -m "Add new show"
 git push
 ```
 
-GitHub rebuilds and republishes the site in about 1–2 minutes.
+Netlify rebuilds and republishes the site in about 1–2 minutes.
+
+**Past shows:** a show moves to "Past shows" when the site is rebuilt after its date. If nothing has been pushed for a while, trigger a rebuild in Netlify (Deploys → Trigger deploy).
 
 ## Preview on your computer first
 ```
