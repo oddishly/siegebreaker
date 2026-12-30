@@ -51,7 +51,21 @@ const isActive = (href: string) => path === url(href).replace(/\/+$/, '') || pat
           {nav.map((n) => (
             <a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
           ))}
+          <div class="follow">
+            <button class="btn ghost follow-btn" type="button" aria-expanded="false" aria-controls="follow-menu">
+              Follow <span class="caret" aria-hidden="true"></span>
+            </button>
+            <ul id="follow-menu" class="follow-menu" hidden>
+              {settings.socials.map((s) => <li><a href={s.url!} target="_blank" rel="noopener">{s.name}<span aria-hidden="true">↗</span></a></li>)}
+            </ul>
+          </div>
           <a href={url('/booking')} class="btn nav-cta">Book us</a>
+          <div class="drawer-follow">
+            <p class="label">Follow</p>
+            <ul class="socials">
+              {settings.socials.map((s) => <li><a href={s.url!} target="_blank" rel="noopener">{s.name}</a></li>)}
+            </ul>
+          </div>
         </nav>
       </div>
     </header>
@@ -89,6 +103,26 @@ const isActive = (href: string) => path === url(href).replace(/\/+$/, '') || pat
         nav?.classList.toggle('open', !open);
         document.body.classList.toggle('nav-open', !open);
       });
+
+      // Desktop "Follow" dropdown
+      const fBtn = document.querySelector<HTMLButtonElement>('.follow-btn');
+      const fMenu = document.getElementById('follow-menu');
+      const setFollow = (open: boolean) => {
+        fBtn?.setAttribute('aria-expanded', String(open));
+        if (fMenu) fMenu.hidden = !open;
+      };
+      fBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = fBtn.getAttribute('aria-expanded') !== 'true';
+        setFollow(open);
+        if (open) fMenu?.querySelector('a')?.focus();
+      });
+      document.addEventListener('click', (e) => {
+        if (fMenu && !fMenu.contains(e.target as Node)) setFollow(false);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && fBtn?.getAttribute('aria-expanded') === 'true') { setFollow(false); fBtn.focus(); }
+      });
     </script>
   </body>
 </html>
@@ -96,9 +130,15 @@ const isActive = (href: string) => path === url(href).replace(/\/+$/, '') || pat
 <style>
   .site-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(11, 9, 9, .82);
-    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
+  }
+  /* blur lives on a pseudo-element: backdrop-filter on the header itself would
+     trap the fixed-position mobile menu inside the 64px bar */
+  .site-header::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: rgba(11, 9, 9, .85);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
   }
   .site-header::after {
     content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
@@ -118,6 +158,28 @@ const isActive = (href: string) => path === url(href).replace(/\/+$/, '') || pat
   }
   .nav-cta { min-height: 40px; padding: .55em 1.1em; font-size: .9rem; }
   .menu-btn { display: none; }
+
+  .follow { position: relative; margin-left: .25rem; }
+  .follow-btn { min-height: 40px; padding: .55em 1em; font-size: .9rem; }
+  .caret { width: 0; height: 0; border: 5px solid transparent; border-top-color: currentColor; margin-top: 5px; transition: transform .15s; }
+  .follow-btn[aria-expanded='true'] { border-color: var(--red); }
+  .follow-btn[aria-expanded='true'] .caret { transform: rotate(180deg); margin-top: -5px; }
+  .follow-menu {
+    position: absolute; right: 0; top: calc(100% + 10px); min-width: 210px;
+    list-style: none; margin: 0; padding: .4rem;
+    background: var(--panel); border: 1px solid var(--line); border-top: 2px solid var(--red);
+    box-shadow: 0 20px 50px -10px rgba(0,0,0,.8);
+  }
+  .follow-menu[hidden] { display: none; }
+  nav .follow-menu a {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    min-height: 44px; padding: 0 .9rem; text-decoration: none; color: var(--text);
+    font: 700 .95rem/1 var(--label); letter-spacing: .14em; text-transform: uppercase;
+  }
+  .follow-menu a:hover, .follow-menu a:focus-visible { background: rgba(208,22,31,.15); color: #fff; }
+  .follow-menu a span { color: var(--red-hi); }
+  nav .follow-menu a::after { display: none; }
+  .drawer-follow { display: none; }
 
   @media (max-width: 860px) {
     .menu-btn {
@@ -140,6 +202,11 @@ const isActive = (href: string) => path === url(href).replace(/\/+$/, '') || pat
     nav a[aria-current] { color: var(--red-hi); }
     .nav-cta { margin-top: 1.5rem; min-height: 52px; }
     .brand img { height: 24px; }
+    nav { overflow-y: auto; }
+    .follow { display: none; }
+    .drawer-follow { display: block; margin-top: 2rem; }
+    .drawer-follow .label { margin-bottom: .8rem; }
+    .drawer-follow .socials a { font-family: var(--label); font-size: .95rem; font-weight: 700; padding: 0 1rem; border-bottom: 1px solid var(--line); }
   }
   :global(body.nav-open) { overflow: hidden; }
 

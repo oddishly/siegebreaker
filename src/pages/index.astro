@@ -210,7 +210,7 @@ const pit = allPhotos.filter((_, i) => i % step === 0).slice(0, 6);
   .head-row h2 { margin: 0; }
   .empty { color: var(--muted); font-size: 1.15rem; }
   .past-link { margin: 1.25rem 0 0; font: 600 .95rem/1 var(--label); letter-spacing: .12em; text-transform: uppercase; }
-  .past-link a { color: var(--muted); text-decoration: none; }
+  .past-link a { color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 
   .news { background: var(--bg-2); }
   .news-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 2rem; }
